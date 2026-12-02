@@ -146,6 +146,28 @@ describe("revisão com IA", () => {
     expect(screen.getByRole("status")).toHaveTextContent("0 com sugestão · 1 sem alteração")
   })
 
+  it("a seção maior que o limite da IA fica de fora, com o motivo, sem pedido ao servidor", async () => {
+    // Exploratório em produção (02/12/2026): a seção da minuta escrita pela IA com 20,2 mil caracteres voltava
+    // "Existem campos inválidos." na revisão.
+    const { pedidos } = comRevisao({ "2": "Texto dois." })
+    renderizar(
+      <RevisaoComIa
+        processoId={PROCESSO}
+        tipo="TR"
+        secoes={[secao("1", "a".repeat(20_001)), secao("2", "Texto dois.")]}
+      />,
+    )
+
+    await waitFor(() => expect(screen.getByRole("button", { name: "Revisar com IA" })).toBeEnabled())
+    await userEvent.click(screen.getByRole("button", { name: "Revisar com IA" }))
+
+    expect(await screen.findByText(/Seção 1 tem 20\.001 caracteres\. Revise à mão/)).toBeInTheDocument()
+    expect(screen.getByText(/a IA revisa seções de até 20\.000/)).toBeInTheDocument()
+    expect(screen.queryByText(/Existem campos inválidos/)).not.toBeInTheDocument()
+    expect(pedidos.map((p) => p.secao)).toEqual(["2"])
+    expect(screen.getByRole("status")).toHaveTextContent("0 com sugestão · 1 sem alteração")
+  })
+
   it("parar interrompe depois da seção em andamento", async () => {
     let liberar = () => {}
     const espera = new Promise<void>((resolve) => (liberar = resolve))

@@ -8,13 +8,22 @@ import { useToast } from "@/components/shared/providers"
 import { acompanharIa } from "@/lib/api/acompanhar-ia"
 import { useAtualizarSecao, useIaDisponivel, useRevisarSecao } from "@/lib/api/hooks"
 import { ehLimiteDaIa, MOTIVO_DO_LIMITE_ESGOTADO } from "@/lib/api/limite-da-ia"
+import { LIMITE_DO_TEXTO_PARA_A_IA, textoGrandeDemaisParaAIa } from "@/lib/documentos/orientacao"
 import { compararRevisao, revisaoMudouOTexto } from "@/lib/documentos/revisao"
+import { formatContagemBR } from "@/lib/format"
 import type { SecaoDocumento, TipoDocumento } from "@/lib/types"
 import { avisoDasTabelas, semLinhasEmBranco } from "@/lib/dominio/tabela"
 
 type Sugestao = { secaoId: string; titulo: string; atual: string; sugerido: string }
 
-type Resultado = { sugestoes: Sugestao[]; semMudanca: number; falhas: string[]; erro?: string }
+type Resultado = {
+  sugestoes: Sugestao[]
+  semMudanca: number
+  falhas: string[]
+  erro?: string
+  /** Seções que passam do texto que a IA recebe: não vão ao servidor, e a tela diz por quê. */
+  grandes: { titulo: string; tamanho: number }[]
+}
 
 /**
  * A revisão do documento pela IA, na etapa final, antes do arquivo (§87).
@@ -73,10 +82,19 @@ export function RevisaoComIa({
   }
 
   const revisarTodas = async () => {
-    const parcial: Resultado = { sugestoes: [], semMudanca: 0, falhas: [] }
-    for (const [indice, secao] of escritas.entries()) {
+    // A seção acima do limite da IA voltava 400 "Existem campos inválidos." (exploratório de 02/12/2026): ela fica
+    // de fora antes do pedido, como no Gerar com IA da seção (ADR 132), e as outras seguem.
+    const grandes = escritas.filter((secao) => textoGrandeDemaisParaAIa(secao.conteudo))
+    const revisaveis = escritas.filter((secao) => !textoGrandeDemaisParaAIa(secao.conteudo))
+    const parcial: Resultado = {
+      sugestoes: [],
+      semMudanca: 0,
+      falhas: [],
+      grandes: grandes.map((secao) => ({ titulo: secao.titulo, tamanho: secao.conteudo.length })),
+    }
+    for (const [indice, secao] of revisaveis.entries()) {
       if (parar.current) break
-      setAndamento({ indice: indice + 1, total: escritas.length, titulo: secao.titulo })
+      setAndamento({ indice: indice + 1, total: revisaveis.length, titulo: secao.titulo })
       try {
         const sugerido = await revisar.mutateAsync({ secaoId: secao.id, texto: secao.conteudo })
         if (revisaoMudouOTexto(secao.conteudo, sugerido)) {
@@ -170,6 +188,13 @@ export function RevisaoComIa({
           <strong>{resultado.sugestoes.length}</strong> com sugestão · <strong>{resultado.semMudanca}</strong> sem
           alteração
         </p>
+      )}
+      {resultado && resultado.grandes.length > 0 && (
+        <InfoBanner tone="info">
+          Não revisadas, porque a IA revisa seções de até {formatContagemBR(LIMITE_DO_TEXTO_PARA_A_IA)} caracteres:{" "}
+          {`${resultado.grandes.map((g) => `${g.titulo} tem ${formatContagemBR(g.tamanho)} caracteres`).join("; ")}.`}{" "}
+          Revise à mão ou tire as alternativas da minuta que não se aplicam.
+        </InfoBanner>
       )}
       {resultado && resultado.falhas.length > 0 && (
         <InfoBanner tone="warning">

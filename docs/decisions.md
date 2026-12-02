@@ -1751,3 +1751,8 @@ A página da GovPro aparecia com o ícone do GeraDocs na aba do navegador. O íc
 
 - **O que era.** "Opcionais sem elaborar" listava também documento 100% preenchido que só faltava gerar.
 - **Agora.** "Opcionais ainda não gerados", que é o que a lista confere.
+
+## 141. A revisão com IA pula a seção maior que o limite e diz por quê
+
+- **O que era.** A revisão da etapa final mandava ao servidor toda seção escrita. A que passava de 20.000 caracteres, o limite do campo `draft` (§132), voltava `400 Existem campos inválidos.`, e a tela listava a seção em "Não foi possível revisar" com essa mensagem. No exploratório em produção (02/12/2026), a seção 9 do TR de serviços da AGU, escrita pela própria IA com 20.259 caracteres, caiu nesse caso.
+- **Agora.** A seção acima do limite fica de fora antes do pedido, como no "Gerar com IA" da seção (§132). As outras seguem, e a tela diz quais não foram revisadas, com o tamanho de cada uma e a saída: revisar à mão ou tirar as alternativas da minuta que não se aplicam.
