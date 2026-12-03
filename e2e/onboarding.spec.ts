@@ -140,7 +140,7 @@ test("se o envio falha, as respostas ficam e saem num e-mail pronto", async ({ p
   await expect(page.getByRole("main").getByRole("alert")).toContainText("O servidor está em manutenção.")
   const email = page.getByRole("link", { name: "Enviar por E-mail" })
   const href = (await email.getAttribute("href")) ?? ""
-  expect(href.startsWith("mailto:govpro.admin@gmail.com?subject=")).toBe(true)
+  expect(href.startsWith("mailto:contato@govpro.com.br?subject=")).toBe(true)
   expect(decodeURIComponent(href)).toContain("Nome: Ana Teste")
   expect(decodeURIComponent(href)).toContain("Colatina/ES")
   await expect(page.getByRole("button", { name: "Tentar de Novo" })).toBeVisible()
