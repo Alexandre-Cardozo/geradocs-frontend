@@ -16,10 +16,16 @@ export function hrefOnboarding(origem: string): string {
 }
 
 /**
- * O WhatsApp do onboarding, só dígitos com DDI e DDD. Provisório, para os testes,
- * até a GovPro ter número próprio; vazio, o botão de WhatsApp não aparece.
+ * O número da GovPro (telefone e WhatsApp). `WHATSAPP_GOVPRO` vai só em dígitos,
+ * com DDI e DDD, para o `wa.me`; vazio, o botão de WhatsApp não aparece.
  */
-export const WHATSAPP_GOVPRO = "5527996495615"
+export const WHATSAPP_GOVPRO = "5527995057426"
+export const TELEFONE_GOVPRO = "(27) 99505-7426"
+export const HREF_WHATSAPP = `https://wa.me/${WHATSAPP_GOVPRO}`
+
+/** A empresa, como está no CNPJ: o rodapé e o aviso da LGPD do onboarding leem daqui. */
+export const RAZAO_SOCIAL = "GovPro Soluções Tecnológicas para Gestão Pública Ltda."
+export const CNPJ_GOVPRO = "70.415.837/0001-87"
 
 /**
  * Para onde vão os leads do onboarding quando o envio automático falha e a
@@ -27,7 +33,7 @@ export const WHATSAPP_GOVPRO = "5527996495615"
  * mesma que recebe o aviso automático do back-end (ADR-082).
  */
 export const EMAIL_DOS_LEADS = "govpro.admin@gmail.com"
-export const ENDERECO = "Av. Antônio Perutti, nº 281, Honório Fraga, Colatina/ES"
+export const ENDERECO = "Av. Nossa Senhora dos Navegantes, 451, sala 815, Enseada do Suá, Vitória/ES, CEP 29050-335"
 
 /**
  * O portfólio da GovPro. A seção Soluções, o menu e o rodapé leem desta lista:

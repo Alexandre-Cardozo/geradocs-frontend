@@ -100,7 +100,7 @@ test("do começo ao pedido enviado: o lead chega ao back-end completo e com a or
   await expect(page.getByText("ana.teste@colatina.es.gov.br")).toBeVisible()
   // O WhatsApp leva a mensagem pronta, com o nome e o órgão.
   const whatsapp = page.getByRole("link", { name: "Falar no WhatsApp" })
-  await expect(whatsapp).toHaveAttribute("href", /^https:\/\/wa\.me\/5527996495615\?text=.*Ana%20Teste/)
+  await expect(whatsapp).toHaveAttribute("href", /^https:\/\/wa\.me\/5527995057426\?text=.*Ana%20Teste/)
   expect(enviado).toMatchObject({
     origin: "instagram",
     organizationType: "PREFEITURA",

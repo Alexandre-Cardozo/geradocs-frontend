@@ -99,9 +99,10 @@ describe("seções da página da GovPro", () => {
     expect(container.querySelectorAll("details")).toHaveLength(7)
   })
 
-  it("Contato pede a demonstração e mostra o e-mail", () => {
+  it("Contato pede a demonstração e mostra o e-mail e o WhatsApp", () => {
     render(<Contato />)
     expect(screen.getByRole("link", { name: "contato@govpro.com.br" })).toHaveAttribute("href", "mailto:contato@govpro.com.br")
+    expect(screen.getByRole("link", { name: "(27) 99505-7426" })).toHaveAttribute("href", "https://wa.me/5527995057426")
     expect(screen.getByRole("link", { name: /Fale com a GovPro/ })).toHaveAttribute("href", "/onboarding?origem=contato")
     expect(screen.getByRole("link", { name: /Solicitar Demonstração/ })).toHaveAttribute("href", "/onboarding?origem=contato-demonstracao")
   })

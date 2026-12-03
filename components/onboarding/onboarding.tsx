@@ -22,7 +22,7 @@ import {
   IconX,
 } from "@/components/ui/icons"
 import { useEnviarLead, useMunicipiosDaUf } from "@/lib/api/hooks"
-import { CONTEUDO, EMAIL_CONTATO, EMAIL_DOS_LEADS, WHATSAPP_GOVPRO } from "@/lib/landing/conteudo"
+import { CNPJ_GOVPRO, CONTEUDO, EMAIL_CONTATO, EMAIL_DOS_LEADS, RAZAO_SOCIAL, WHATSAPP_GOVPRO } from "@/lib/landing/conteudo"
 import {
   ANALISE,
   RESPOSTAS_VAZIAS,
@@ -966,6 +966,9 @@ function AvisoDaLgpd({ aoFechar }: { aoFechar: () => void }) {
             .
           </li>
         </ul>
+        <p className="m-0 mt-4 text-sm text-text-3">
+          Controladora: {RAZAO_SOCIAL}, CNPJ <span className="font-mono">{CNPJ_GOVPRO}</span>.
+        </p>
       </div>
     </div>
   )
