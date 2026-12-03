@@ -29,10 +29,10 @@ export const CNPJ_GOVPRO = "70.415.837/0001-87"
 
 /**
  * Para onde vão os leads do onboarding quando o envio automático falha e a
- * pessoa manda por e-mail (§130). Provisório: a caixa de testes da GovPro, a
- * mesma que recebe o aviso automático do back-end (ADR-082).
+ * pessoa manda por e-mail (§130): o contato da GovPro, o mesmo que recebe o
+ * aviso automático do back-end (ADR-082).
  */
-export const EMAIL_DOS_LEADS = "govpro.admin@gmail.com"
+export const EMAIL_DOS_LEADS = EMAIL_CONTATO
 export const ENDERECO = "Av. Nossa Senhora dos Navegantes, 451, sala 815, Enseada do Suá, Vitória/ES, CEP 29050-335"
 
 /**

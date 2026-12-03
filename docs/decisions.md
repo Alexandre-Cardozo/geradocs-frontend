@@ -1761,3 +1761,8 @@ A página da GovPro aparecia com o ícone do GeraDocs na aba do navegador. O íc
 
 - **O que era.** O WhatsApp do onboarding era um número de testes, o rodapé trazia o endereço de Colatina e a página não identificava a empresa.
 - **Agora.** Número, razão social, CNPJ e endereço da sede em Vitória ficam em `lib/landing/conteudo.ts`. O rodapé mostra o telefone (abre o WhatsApp), o endereço e, ao lado do copyright, razão social e CNPJ. A seção Contato traz o telefone ao lado do e-mail. O aviso da LGPD do onboarding nomeia a controladora dos dados. Login e sistema não exibiam dado da empresa e seguem como estão.
+
+## 143. Os leads vão para o contato da GovPro
+
+- **O que era.** O plano B do onboarding (o e-mail pronto quando o envio automático falha) ia para a caixa de testes `govpro.admin@gmail.com`.
+- **Agora.** Vai para `contato@govpro.com.br`, o mesmo do site e o novo padrão do aviso automático no back-end (ADR-082).
