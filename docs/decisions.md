@@ -1766,3 +1766,8 @@ A página da GovPro aparecia com o ícone do GeraDocs na aba do navegador. O íc
 
 - **O que era.** O plano B do onboarding (o e-mail pronto quando o envio automático falha) ia para a caixa de testes `govpro.admin@gmail.com`.
 - **Agora.** Vai para `contato@govpro.com.br`, o mesmo do site e o novo padrão do aviso automático no back-end (ADR-082).
+
+## 144. A IA recebe seções de até 30.000 caracteres
+
+- **O que era.** O limite do texto enviado à IA era 20.000 caracteres (§132), o mesmo do campo `draft` no back-end. A seção 9 do TR de serviços, gerada pela própria IA a partir da minuta da AGU de 20.645 caracteres, saiu com 20.324 no reteste em produção (03/12/2026) e ficava de fora da revisão (§141).
+- **Agora.** O limite sobe para 30.000, junto com o do back-end (ADR-088), que passou a pedir até 12.288 tokens de saída ao Gemini para a revisão do maior texto aceito não sair cortada. A regra da §141 continua para o que passar de 30.000, como a minuta inteira da seção 7 do TR de serviços (36.298).
