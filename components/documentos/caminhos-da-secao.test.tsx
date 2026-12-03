@@ -55,7 +55,7 @@ describe("caminhos da seção", () => {
     const botao = await screen.findByRole("button", { name: /Gerar com IA/ })
     await waitFor(() =>
       expect(document.getElementById(botao.getAttribute("aria-describedby") as string)).toHaveTextContent(
-        "A IA lê seções de até 20.000 caracteres, e esta tem 36.298.",
+        "A IA lê seções de até 30.000 caracteres, e esta tem 36.298.",
       ),
     )
     expect(botao).toBeDisabled()
@@ -67,7 +67,7 @@ describe("caminhos da seção", () => {
 
   it("no limite exato, a IA ainda recebe a seção", async () => {
     comIa(true)
-    renderizarCaminhos({ texto: "x".repeat(20_000) })
+    renderizarCaminhos({ texto: "x".repeat(30_000) })
 
     await waitFor(async () => expect(await screen.findByRole("button", { name: /Gerar com IA/ })).toBeEnabled())
     expect(screen.queryByText(/A IA lê seções de até/)).not.toBeInTheDocument()
