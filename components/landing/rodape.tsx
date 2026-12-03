@@ -3,13 +3,23 @@ import Image from "next/image"
 import govproLogo from "@/public/govpro-logo-white.svg"
 
 import { FaixaDaMarca } from "@/components/shared/marca"
-import { CONTEUDO, ENDERECO, EMAIL_CONTATO, HREF_CONTATO, PRODUTOS } from "@/lib/landing/conteudo"
+import {
+  CNPJ_GOVPRO,
+  CONTEUDO,
+  ENDERECO,
+  EMAIL_CONTATO,
+  HREF_CONTATO,
+  HREF_WHATSAPP,
+  PRODUTOS,
+  RAZAO_SOCIAL,
+  TELEFONE_GOVPRO,
+} from "@/lib/landing/conteudo"
 
 const LINK = "inline-flex min-h-8 items-center text-md text-on-dark-65 no-underline hover:text-on-dark"
 
 /**
  * Rodapé da GovPro (§125): marca, assinatura, o portfólio lido de `PRODUTOS`,
- * as seções da página e o contato. Texto sobre navy só nos tons que passam de
+ * as seções da página, o contato e a identificação da empresa. Texto sobre navy só nos tons que passam de
  * 4,5:1 (`on-dark-55` ou mais claro).
  */
 export function Rodape() {
@@ -52,14 +62,24 @@ export function Rodape() {
 
         <div>
           <p className="m-0 mb-3 text-sm font-semibold tracking-caps text-on-dark-55 uppercase">{rodape.contato}</p>
-          <a href={HREF_CONTATO} className={`${LINK} font-medium text-on-dark`}>
-            {EMAIL_CONTATO}
-          </a>
+          <div className="flex flex-col items-start">
+            <a href={HREF_CONTATO} className={`${LINK} font-medium text-on-dark`}>
+              {EMAIL_CONTATO}
+            </a>
+            <a href={HREF_WHATSAPP} className={`${LINK} font-medium text-on-dark`} title="Falar no WhatsApp">
+              {TELEFONE_GOVPRO}
+            </a>
+          </div>
           <address className="mt-2 text-md text-pretty text-on-dark-65 not-italic">{ENDERECO}</address>
         </div>
       </div>
       <div className="border-t border-on-dark-border">
-        <p className="mx-auto my-0 max-w-landing px-4 py-5 text-sm text-on-dark-55 sm:px-6 lg:px-10 xl:px-14">{rodape.copyright}</p>
+        <div className="mx-auto flex max-w-landing flex-wrap justify-between gap-x-6 gap-y-1 px-4 py-5 text-sm text-on-dark-55 sm:px-6 lg:px-10 xl:px-14">
+          <p className="m-0">{rodape.copyright}</p>
+          <p className="m-0">
+            {RAZAO_SOCIAL} · CNPJ <span className="font-mono">{CNPJ_GOVPRO}</span>
+          </p>
+        </div>
       </div>
     </footer>
   )

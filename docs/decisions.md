@@ -1756,3 +1756,8 @@ A página da GovPro aparecia com o ícone do GeraDocs na aba do navegador. O íc
 
 - **O que era.** A revisão da etapa final mandava ao servidor toda seção escrita. A que passava de 20.000 caracteres, o limite do campo `draft` (§132), voltava `400 Existem campos inválidos.`, e a tela listava a seção em "Não foi possível revisar" com essa mensagem. No exploratório em produção (02/12/2026), a seção 9 do TR de serviços da AGU, escrita pela própria IA com 20.259 caracteres, caiu nesse caso.
 - **Agora.** A seção acima do limite fica de fora antes do pedido, como no "Gerar com IA" da seção (§132). As outras seguem, e a tela diz quais não foram revisadas, com o tamanho de cada uma e a saída: revisar à mão ou tirar as alternativas da minuta que não se aplicam.
+
+## 142. Os dados da GovPro saem do provisório
+
+- **O que era.** O WhatsApp do onboarding era um número de testes, o rodapé trazia o endereço de Colatina e a página não identificava a empresa.
+- **Agora.** Número, razão social, CNPJ e endereço da sede em Vitória ficam em `lib/landing/conteudo.ts`. O rodapé mostra o telefone (abre o WhatsApp), o endereço e, ao lado do copyright, razão social e CNPJ. A seção Contato traz o telefone ao lado do e-mail. O aviso da LGPD do onboarding nomeia a controladora dos dados. Login e sistema não exibiam dado da empresa e seguem como estão.

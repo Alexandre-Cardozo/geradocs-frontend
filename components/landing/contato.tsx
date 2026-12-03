@@ -2,7 +2,7 @@ import { BotaoLink } from "@/components/landing/botao-link"
 import { Revelar } from "@/components/landing/revelar"
 import { TituloDeSecao } from "@/components/landing/titulo-de-secao"
 import { FaixasDeCanto } from "@/components/shared/marca"
-import { CONTEUDO, EMAIL_CONTATO, HREF_CONTATO, hrefOnboarding } from "@/lib/landing/conteudo"
+import { CONTEUDO, EMAIL_CONTATO, HREF_CONTATO, HREF_WHATSAPP, TELEFONE_GOVPRO, hrefOnboarding } from "@/lib/landing/conteudo"
 
 /** A chamada final: três passos e o pedido de demonstração (§125). */
 export function Contato() {
@@ -35,9 +35,14 @@ export function Contato() {
               {acoes.conversar}
             </BotaoLink>
           </div>
-          <a href={HREF_CONTATO} className="font-mono text-landing-body text-on-dark-65 no-underline hover:text-on-dark">
-            {EMAIL_CONTATO}
-          </a>
+          <div className="flex flex-wrap justify-center gap-x-6 gap-y-1 font-mono text-landing-body">
+            <a href={HREF_CONTATO} className="text-on-dark-65 no-underline hover:text-on-dark">
+              {EMAIL_CONTATO}
+            </a>
+            <a href={HREF_WHATSAPP} className="text-on-dark-65 no-underline hover:text-on-dark" title="Falar no WhatsApp">
+              {TELEFONE_GOVPRO}
+            </a>
+          </div>
         </Revelar>
       </div>
     </section>

@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  CNPJ_GOVPRO,
   CONTEUDO,
   EMAIL_CONTATO,
   HREF_CONTATO,
   HREF_ENTRAR,
+  HREF_WHATSAPP,
   PRODUTOS,
+  RAZAO_SOCIAL,
   ROTA_ONBOARDING,
+  TELEFONE_GOVPRO,
   WHATSAPP_GOVPRO,
   hrefOnboarding,
 } from "./conteudo"
@@ -18,10 +22,17 @@ describe("links da página", () => {
     expect(hrefOnboarding("a b")).toBe("/onboarding?origem=a%20b")
   })
 
-  it("o contato por e-mail continua à mão; o WhatsApp espera o número da GovPro", () => {
+  it("o contato por e-mail e o número da GovPro, em dígitos para o WhatsApp", () => {
     expect(EMAIL_CONTATO).toBe("contato@govpro.com.br")
     expect(HREF_CONTATO).toBe("mailto:contato@govpro.com.br")
-    expect(WHATSAPP_GOVPRO).toMatch(/^(\d{12,13})?$/)
+    expect(WHATSAPP_GOVPRO).toBe("5527995057426")
+    expect(TELEFONE_GOVPRO.replace(/\D/g, "")).toBe(WHATSAPP_GOVPRO.slice(2))
+    expect(HREF_WHATSAPP).toBe("https://wa.me/5527995057426")
+  })
+
+  it("a empresa, como está no CNPJ", () => {
+    expect(RAZAO_SOCIAL).toBe("GovPro Soluções Tecnológicas para Gestão Pública Ltda.")
+    expect(CNPJ_GOVPRO).toMatch(/^\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}$/)
   })
 
   it("entrar leva ao login do aplicativo", () => {
