@@ -1771,3 +1771,9 @@ A página da GovPro aparecia com o ícone do GeraDocs na aba do navegador. O íc
 
 - **O que era.** O limite do texto enviado à IA era 20.000 caracteres (§132), o mesmo do campo `draft` no back-end. A seção 9 do TR de serviços, gerada pela própria IA a partir da minuta da AGU de 20.645 caracteres, saiu com 20.324 no reteste em produção (03/12/2026) e ficava de fora da revisão (§141).
 - **Agora.** O limite sobe para 30.000, junto com o do back-end (ADR-088), que passou a pedir até 12.288 tokens de saída ao Gemini para a revisão do maior texto aceito não sair cortada. A regra da §141 continua para o que passar de 30.000, como a minuta inteira da seção 7 do TR de serviços (36.298).
+
+## 145. A IA recebe seções de até 40.000 caracteres
+
+- **O que era.** O limite era 30.000 (§144). No exploratório em produção de 05/12/2026, a seção obrigatória "Critérios de Medição e Pagamento" do TR de serviços tinha 36.298 caracteres só de minuta. O "Gerar com IA" ficava desabilitado e a revisão a deixava de fora.
+- **Agora.** O limite sobe para 40.000, junto com o do back-end (ADR-090). Lá a saída do Gemini sobe para 16.384 tokens e o tempo da chamada para 50 s. A regra da §141 continua para o que passar de 40.000.
+- **Ordem de deploy.** Primeiro o back-end. Com o front novo e o back antigo, uma seção entre 30 e 40 mil voltaria `400`.

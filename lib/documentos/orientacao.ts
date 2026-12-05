@@ -14,9 +14,10 @@ export function sobraDaOrientacao(texto: string): number {
  * O maior texto de seção que a IA recebe (ADR 132): é o limite do campo `draft`
  * no back-end (`GenerateSectionRequest`). Passado dele, o "Gerar com IA" voltava
  * `400 Existem campos inválidos` — visto no TR e no Edital de serviços, em que a
- * minuta da AGU de uma seção chega a 36 mil caracteres. Era 20.000 até a §144.
+ * minuta da AGU de uma seção chega a 36 mil caracteres. Era 20.000 até a §144 e
+ * 30.000 até a §145, que trouxe essa minuta (36.298) para dentro do limite.
  */
-export const LIMITE_DO_TEXTO_PARA_A_IA = 30_000
+export const LIMITE_DO_TEXTO_PARA_A_IA = 40_000
 
 /** O texto da seção passou do que a IA recebe. */
 export function textoGrandeDemaisParaAIa(texto: string | undefined): boolean {
