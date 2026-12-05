@@ -50,12 +50,12 @@ describe("caminhos da seção", () => {
     // Homologação, 23/11/2026: a minuta da AGU de "Critérios de Medição e Pagamento" (TR de serviços) tinha
     // 36 mil caracteres, e o clique voltava "400 Existem campos inválidos".
     comIa(true)
-    const { gerar } = renderizarCaminhos({ texto: "x".repeat(36_298) })
+    const { gerar } = renderizarCaminhos({ texto: "x".repeat(40_001) })
 
     const botao = await screen.findByRole("button", { name: /Gerar com IA/ })
     await waitFor(() =>
       expect(document.getElementById(botao.getAttribute("aria-describedby") as string)).toHaveTextContent(
-        "A IA lê seções de até 30.000 caracteres, e esta tem 36.298.",
+        "A IA lê seções de até 40.000 caracteres, e esta tem 40.001.",
       ),
     )
     expect(botao).toBeDisabled()
@@ -65,9 +65,19 @@ describe("caminhos da seção", () => {
     expect(gerar).not.toHaveBeenCalled()
   })
 
+  it("a minuta de 36.298 caracteres dos Critérios de Medição e Pagamento vai à IA (§145)", async () => {
+    // Exploratório em produção, 05/12/2026: com o limite de 30.000, o "Gerar com IA" dessa seção obrigatória
+    // ficava desabilitado.
+    comIa(true)
+    renderizarCaminhos({ texto: "x".repeat(36_298) })
+
+    await waitFor(async () => expect(await screen.findByRole("button", { name: /Gerar com IA/ })).toBeEnabled())
+    expect(screen.queryByText(/A IA lê seções de até/)).not.toBeInTheDocument()
+  })
+
   it("no limite exato, a IA ainda recebe a seção", async () => {
     comIa(true)
-    renderizarCaminhos({ texto: "x".repeat(30_000) })
+    renderizarCaminhos({ texto: "x".repeat(40_000) })
 
     await waitFor(async () => expect(await screen.findByRole("button", { name: /Gerar com IA/ })).toBeEnabled())
     expect(screen.queryByText(/A IA lê seções de até/)).not.toBeInTheDocument()

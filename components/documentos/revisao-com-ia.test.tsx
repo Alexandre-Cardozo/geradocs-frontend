@@ -146,9 +146,9 @@ describe("revisão com IA", () => {
     expect(screen.getByRole("status")).toHaveTextContent("0 com sugestão · 1 sem alteração")
   })
 
-  it("a seção de 20,3 mil caracteres, como a TS09 do TR de serviços, é revisada (§144)", async () => {
-    const { pedidos } = comRevisao({ "1": "a".repeat(20_324) })
-    renderizar(<RevisaoComIa processoId={PROCESSO} tipo="TR" secoes={[secao("1", "a".repeat(20_324))]} />)
+  it("a seção de 36,3 mil caracteres, como a TS07 do TR de serviços, é revisada (§145)", async () => {
+    const { pedidos } = comRevisao({ "1": "a".repeat(36_298) })
+    renderizar(<RevisaoComIa processoId={PROCESSO} tipo="TR" secoes={[secao("1", "a".repeat(36_298))]} />)
 
     await waitFor(() => expect(screen.getByRole("button", { name: "Revisar com IA" })).toBeEnabled())
     await userEvent.click(screen.getByRole("button", { name: "Revisar com IA" }))
@@ -165,15 +165,15 @@ describe("revisão com IA", () => {
       <RevisaoComIa
         processoId={PROCESSO}
         tipo="TR"
-        secoes={[secao("1", "a".repeat(30_001)), secao("2", "Texto dois.")]}
+        secoes={[secao("1", "a".repeat(40_001)), secao("2", "Texto dois.")]}
       />,
     )
 
     await waitFor(() => expect(screen.getByRole("button", { name: "Revisar com IA" })).toBeEnabled())
     await userEvent.click(screen.getByRole("button", { name: "Revisar com IA" }))
 
-    expect(await screen.findByText(/Seção 1 tem 30\.001 caracteres\. Revise à mão/)).toBeInTheDocument()
-    expect(screen.getByText(/a IA revisa seções de até 30\.000/)).toBeInTheDocument()
+    expect(await screen.findByText(/Seção 1 tem 40\.001 caracteres\. Revise à mão/)).toBeInTheDocument()
+    expect(screen.getByText(/a IA revisa seções de até 40\.000/)).toBeInTheDocument()
     expect(screen.queryByText(/Existem campos inválidos/)).not.toBeInTheDocument()
     expect(pedidos.map((p) => p.secao)).toEqual(["2"])
     expect(screen.getByRole("status")).toHaveTextContent("0 com sugestão · 1 sem alteração")
