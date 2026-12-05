@@ -29,9 +29,9 @@ export function linhaDaFonte(fonte: string): string {
   return `${PREFIXO_DA_FONTE} ${fonte}${fundamento ? ` (${fundamento})` : ""}.`
 }
 
-/** A frase do método, na forma do Art. 6º da IN SEGES/ME nº 65/2021. */
+/** A frase do método, na forma do Art. 23 da Lei 14.133/21 (§146: a IN SEGES 65/2021 é federal). */
 export function linhaDoMetodo(metodo: MetodoDaEstimativa): string {
-  return `${PREFIXO_DO_METODO} ${noTexto(metodo)}, na forma do Art. 6º da IN SEGES/ME nº 65/2021.`
+  return `${PREFIXO_DO_METODO} ${noTexto(metodo)}, na forma do Art. 23 da Lei nº 14.133/2021.`
 }
 
 /**

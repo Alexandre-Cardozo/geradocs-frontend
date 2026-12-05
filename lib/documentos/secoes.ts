@@ -47,7 +47,7 @@ const secoesCotacao: SecaoDocumento[] = secoes([
   {
     titulo: "Fornecedores e Fontes Consultadas",
     fundamentoLegal: "Art. 23, § 1º, Lei 14.133/21",
-    hint: "Liste as fontes na ordem de preferência da IN SEGES 65/2021, Art. 5º: PNCP, contratações similares de outros entes, painel de preços, mídia especializada e, por último, pesquisa direta com fornecedores.",
+    hint: "Identifique as fontes consultadas e o parâmetro do Art. 23, § 1º, da Lei 14.133/21 em que cada uma se enquadra: painel de preços, contratações similares de outros entes, mídia especializada ou sítios eletrônicos, pesquisa direta com fornecedores e base de notas fiscais.",
     painel: "fontes",
   },
   {
@@ -58,7 +58,7 @@ const secoesCotacao: SecaoDocumento[] = secoes([
   },
   {
     titulo: "Análise Crítica dos Preços Obtidos",
-    fundamentoLegal: "Art. 6º, IN SEGES 65/2021",
+    fundamentoLegal: "Art. 23, Lei 14.133/21",
     hint: "Justifique o descarte de preços inexequíveis ou excessivamente elevados; a média não pode ser aplicada sem análise crítica do conjunto.",
     painel: "analise",
   },

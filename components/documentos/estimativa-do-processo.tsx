@@ -145,7 +145,7 @@ export function EstimativaDoProcesso({
         <FormField
           label="Forma de Cálculo"
           required
-          hint="Art. 6º, IN SEGES/ME nº 65/2021."
+          hint="Art. 23, Lei 14.133/21."
         >
           <Dropdown
             value={metodoPendente ?? estimativa?.metodo ?? ""}

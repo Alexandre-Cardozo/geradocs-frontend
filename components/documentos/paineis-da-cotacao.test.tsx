@@ -287,7 +287,7 @@ describe("análise crítica", () => {
 
     expect(await screen.findByText(/Item com menos de três preços/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Preencher com dados do processo" }))
-    expect(setRascunho.mock.calls[0]?.[0]).toContain("Art. 6º da IN SEGES/ME nº 65/2021")
+    expect(setRascunho.mock.calls[0]?.[0]).toContain("na forma do Art. 23 da Lei nº 14.133/2021")
   })
 
   it("sem coleta, manda registrar", async () => {
@@ -411,7 +411,8 @@ describe("metodologia e preço de referência", () => {
     )
 
     const texto = setRascunho.mock.calls[0]?.[0] as string
-    expect(texto).toContain("Art. 6º da IN SEGES/ME nº 65/2021")
+    // A IN SEGES 65/2021 é federal e o município pode não a ter adotado (§146).
+    expect(texto).not.toContain("IN SEGES")
     // Processo sem forma de cálculo declarada: o texto não a declara (§138).
     expect(texto).not.toContain("Adotou-se")
     expect(texto).toContain("[Declarar a forma de cálculo da estimativa")
