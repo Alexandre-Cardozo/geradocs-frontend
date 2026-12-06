@@ -145,20 +145,21 @@ describe("as fontes consultadas", () => {
     ])
   })
 
-  it("sem parâmetro prioritário, o parágrafo cobra a justificativa da IN", () => {
+  it("sem parâmetro prioritário, o parágrafo cobra a justificativa pelo regulamento do órgão", () => {
     const texto = textoDasFontes(coletas, false)
 
     expect(texto).toContain("Art. 23, § 1º")
     expect(texto).toContain("Papelaria Central (12.345.678/0001-90)")
-    // O Art. 5º, § 1º manda priorizar os incisos I e II e justificar quando não
-    // for possível.
-    expect(texto).toContain("[Justificar a impossibilidade")
+    // A preferência pelos incisos I e II é da IN SEGES 65/2021, que é federal: o
+    // colchete remete ao regulamento do órgão, que pode tê-la adotado (§146).
+    expect(texto).toContain("[Se o regulamento de pesquisa de preços do órgão der preferência")
+    expect(texto).not.toContain("IN SEGES")
   })
 
   it("com parâmetro prioritário, não há o que justificar", () => {
     const texto = textoDasFontes(coletas, true)
 
-    expect(texto).not.toContain("[Justificar")
+    expect(texto).not.toContain("[")
   })
 
   it("sem fornecedor identificado, o parágrafo não inventa a lista", () => {
@@ -181,7 +182,7 @@ describe("o parágrafo da série de preços", () => {
       ]),
     )
 
-    expect(texto).toContain("Art. 3º da IN SEGES/ME nº 65/2021")
+    expect(texto).toContain("na forma do Art. 23 da Lei nº 14.133/2021")
     // O mapa de preços em tabela (§100), uma linha por preço coletado.
     expect(tabelaDe(texto)).toEqual([
       ["Item", "Fonte", "Fornecedor", "Data da coleta", "Válida até", "Valor unitário"],
@@ -214,22 +215,24 @@ describe("a análise crítica", () => {
       ]),
     )
 
-    expect(texto).toContain("Art. 6º da IN SEGES/ME nº 65/2021")
+    // A IN SEGES 65/2021 é federal e o município pode não a ter adotado (§146): o texto cita a Lei.
+    expect(texto).toContain("Procedeu-se à análise crítica dos preços obtidos, na forma do Art. 23 da Lei nº 14.133/2021:")
+    expect(texto).not.toContain("IN SEGES")
     expect(tabelaDe(texto)).toEqual([
       ["Item", "Preços", "Menor", "Maior", "Média", "Mediana", "Variação"],
       ["Papel A4", "3", "R$ 24,00", "R$ 90,00", "R$ 46,33", "R$ 25,00", "275,0%"],
     ])
     // O § 3º exige critério "fundamentado e descrito no processo": a plataforma
     // aponta, quem decide escreve.
-    expect(texto).toContain("[Descrever o critério adotado")
+    expect(texto).toContain("[Descrever, de forma fundamentada, o critério adotado")
     expect(texto).toContain("R$ 90,00 (Fornecedor)")
   })
 
-  it("série curta pede a justificativa do § 5º", () => {
+  it("série curta pede a justificativa, na forma do regulamento do órgão", () => {
     const texto = textoDaAnaliseCritica(porItem([coleta("Papel A4", "Painel", "24,00")]))
 
-    expect(texto).toContain("§ 5º")
     expect(texto).toContain("[Justificar a apuração sobre conjunto de menos de três preços")
+    expect(texto).toContain("regulamento de pesquisa de preços do órgão")
   })
 
   it("sem preço destoante e com série suficiente, não há colchete a preencher", () => {

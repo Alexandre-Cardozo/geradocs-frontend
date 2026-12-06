@@ -171,8 +171,7 @@ export function textoDasFontes(
   const fornecedores = fornecedoresIdentificados(coletas)
   return [
     "A pesquisa de preços foi realizada com base nos parâmetros do Art. 23, § 1º, da"
-      + " Lei 14.133/21, detalhados pela IN SEGES/ME nº 65/2021, tendo sido consultadas as"
-      + " seguintes fontes:",
+      + " Lei 14.133/21, tendo sido consultadas as seguintes fontes:",
     fontes.map((fonte) => `- ${fonte}`).join("\n"),
     ...(fornecedores.length > 0
       ? [
@@ -183,10 +182,9 @@ export function textoDasFontes(
     ...(usouPrioritaria
       ? []
       : [
-          "[Justificar a impossibilidade de utilizar os parâmetros dos incisos I e II do"
-            + " Art. 23, § 1º (sistemas oficiais de preços e contratações similares da"
-            + " Administração), cuja preferência o Art. 5º, § 1º da IN SEGES/ME nº 65/2021"
-            + " estabelece.]",
+          "[Se o regulamento de pesquisa de preços do órgão der preferência aos parâmetros dos"
+            + " incisos I e II do Art. 23, § 1º (sistemas oficiais de preços e contratações similares"
+            + " da Administração), justificar por que não foram utilizados.]",
         ]),
   ].join("\n")
 }
@@ -213,7 +211,7 @@ export function textoDaSerie(itens: ItemPesquisado[]): string {
   )
   return [
     "Os preços a seguir foram obtidos das fontes consultadas, com a identificação da"
-      + " origem e a data da coleta, na forma do Art. 3º da IN SEGES/ME nº 65/2021:",
+      + " origem e a data da coleta, na forma do Art. 23 da Lei nº 14.133/2021:",
     tabelaEmTexto([
       ["Item", "Fonte", "Fornecedor", "Data da coleta", ...(comValidade ? ["Válida até"] : []), "Valor unitário"],
       ...linhas,
@@ -238,24 +236,22 @@ export function textoDaAnaliseCritica(itens: ItemPesquisado[]): string {
   const notas = itens.flatMap((item) => [
     ...(item.serieCurta
       ? [
-          `${item.item}: [Justificar a apuração sobre conjunto de menos de três preços: o Art. 6º da`
-            + ` IN SEGES/ME nº 65/2021 exige três ou mais, e o § 5º admite menos apenas`
-            + ` mediante justificativa do gestor responsável aprovada pela autoridade`
-            + ` competente.]`,
+          `${item.item}: [Justificar a apuração sobre conjunto de menos de três preços, na forma`
+            + ` do regulamento de pesquisa de preços do órgão.]`,
         ]
       : []),
     ...(item.paraExame.length > 0
       ? [
           `${item.item}: preços que destoam da mediana e merecem exame: `
             + item.paraExame.map((c) => `${formatBRL(parseValorBR(c.valorUnitario))} (${c.fonte})`).join("; ")
-            + `. [Descrever o critério adotado para mantê-los ou desconsiderá-los.`
-            + ` O Art. 6º, § 3º exige critério fundamentado e descrito no processo.]`,
+            + `. [Descrever, de forma fundamentada, o critério adotado para mantê-los ou`
+            + ` desconsiderá-los.]`,
         ]
       : []),
   ])
   return [
-    "Procedeu-se à análise crítica dos preços obtidos, na forma do Art. 6º da"
-      + " IN SEGES/ME nº 65/2021:",
+    // A mesma frase do servidor (PriceResearchContextAssembler.ABERTURA_DA_ANALISE_CRITICA, §146).
+    "Procedeu-se à análise crítica dos preços obtidos, na forma do Art. 23 da Lei nº 14.133/2021:",
     tabelaEmTexto([
       ["Item", "Preços", "Menor", "Maior", "Média", "Mediana", "Variação"],
       ...itens.map((item) => [
@@ -305,7 +301,7 @@ export function textoDoPrecoDeReferencia(
   return [
     // A frase do método é a que a estimativa relê (metodoDeclarado): fica fora da tabela.
     `Adotou-se como método de apuração a ${ROTULO_DO_METODO[metodo].toLowerCase()},`
-      + " na forma do Art. 6º da IN SEGES/ME nº 65/2021, resultando nos seguintes preços"
+      + " na forma do Art. 23 da Lei nº 14.133/2021, resultando nos seguintes preços"
       + " de referência:",
     tabelaEmTexto([
       ["Item", "Preços", "Preço unitário", "Quantidade", "Valor total"],
@@ -328,7 +324,7 @@ export function textoDoPrecoDeReferencia(
 function textoSemMetodoDeclarado(itens: ItemPesquisado[]): string {
   return [
     "A forma de cálculo da estimativa ainda não foi declarada no processo. Os preços"
-      + " apurados por item, em cada forma que o Art. 6º da IN SEGES/ME nº 65/2021 admite, são:",
+      + " apurados por item, em cada forma de cálculo admitida, são:",
     tabelaEmTexto([
       ["Item", "Preços", "Média", "Mediana", "Menor preço"],
       ...itens.map((item) => [
