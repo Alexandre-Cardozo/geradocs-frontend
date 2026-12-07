@@ -14,18 +14,13 @@ if [ "$branch" = "HEAD" ]; then
     falhou=1
 fi
 
-# Aviso, não bloqueio — decisão da equipe em 21/08/2026.
-#
-# O back-end barra commit em 'main' porque tem 'dev' como branch de
-# integração (docs/development-standards.md). Este repositório fica em 'main'
-# mesmo por enquanto: é o fluxo em uso desde o início, e o CI roda em toda PR e
-# em todo push para 'main', então o gate não depende do nome da branch.
-#
-# O aviso permanece de propósito: lembra que o commit vai direto para a branch
-# publicada. Se um dia a equipe adotar 'dev' aqui, trocar por erro é uma
-# linha.
+# Desde 07/12/2026 o fluxo é o mesmo do back-end: tudo entra primeiro em 'dev'
+# (via PR) e só depois segue para 'main', que é a branch publicada no GitHub
+# Pages. Commit direto em 'main' fica barrado.
 if [ "$branch" = "main" ]; then
-    echo "aviso: commit direto em 'main'." >&2
+    echo "erro: commit direto em 'main'. Crie uma branch a partir de 'dev'." >&2
+    echo "      Rode 'git switch dev' antes de commitar." >&2
+    falhou=1
 fi
 
 # Segredos nas mudanças em stage.
