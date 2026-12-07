@@ -18,6 +18,29 @@ Aplicação Next.js 16 (App Router) + React 19 + TypeScript strict + TanStack Qu
 - **Valores nunca aparecem crus**: todo valor monetário e quantidade leva separador de milhar e duas casas (`500.000,00`, nunca `500000`). Para exibir, use `formatBRL`/`formatNumeroBR` de `lib/format.ts`; para digitar, use `MoneyInput`/`QuantityInput` (mascaram sozinhos — o `onChange` devolve a string já formatada). Nunca reimplemente máscara ou parse de valor na tela.
 - O protótipo Vite original que serviu de referência visual foi removido do repositório após a migração; a especificação visual vigente é o design system em `design_system/`.
 
+## Fluxo de branches (obrigatório)
+
+- `main` é a branch do ambiente principal: cada push nela publica no GitHub Pages. Nada entra nela direto, só pelo PR `dev` → `main`. O hook de pre-commit barra commit em `main`.
+- `dev` é a branch de integração. Toda mudança passa por ela antes da `main`.
+- Cada mudança tem a sua branch, criada da `dev` atualizada: `feature/<escopo>`, `fix/<escopo>`, `docs/<escopo>` ou `chore/<escopo>`.
+
+Passo a passo de uma mudança:
+
+1. `git switch dev && git pull --ff-only origin dev && git fetch --prune`
+2. `git switch -c fix/<escopo>`
+3. Commits pequenos, `npm run check` e testes, `git push -u origin fix/<escopo>` e PR para `dev`.
+4. Com os checks do CI verdes: `gh pr merge <n> --rebase --delete-branch`.
+5. PR `dev` → `main` com título `[dev](main) - <resumo>`. Com o CI verde: `gh pr merge <n> --merge`. **Nunca use `--rebase` nem `--delete-branch` neste PR**: o rebase deixa a `dev` divergente da `main`, e o `--delete-branch` apagaria a `dev`.
+6. Depois da promoção, a `dev` acompanha a `main`: `git push origin origin/main:dev` (fast-forward) e acompanhe o deploy "Deploy to GitHub Pages".
+7. Limpe o clone: `git switch dev && git pull --ff-only && git branch -D fix/<escopo> && git fetch --prune` (o `-D` é necessário porque o rebase recria os commits).
+
+**A tarefa só termina quando a mudança está na `dev` e na `main` e a branch dela foi excluída no GitHub e no clone local.** No GitHub ficam apenas `main`, `dev` e branches com mudança ainda não lançada.
+
+Cuidados:
+
+- Commit enviado para uma branch depois do merge do PR dela não chega a lugar nenhum. Abra um PR novo para `dev` em vez de continuar na branch antiga.
+- Antes de abrir uma branch, confira com `git branch -r` se não sobrou branch lançada. Se sobrou e todos os commits dela já estão na `main` (`git cherry origin/main origin/<branch>` sem linhas `+`), exclua: `git push origin --delete <branch>`.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
