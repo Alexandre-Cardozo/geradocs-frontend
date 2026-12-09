@@ -9,8 +9,9 @@ import geradocsLogo from "@/public/geradocs-logo-white.svg";
 import govproLogo from "@/public/govpro-logo-white.svg";
 
 import { FaixaDaMarca, FaixasDeCanto } from "@/components/shared/marca";
-import { Button, FormField, Input, ValidationMsg } from "@/components/ui";
+import { Button, FormField, InfoBanner, Input, ValidationMsg } from "@/components/ui";
 import { IconArrowRight, IconCheckCircle } from "@/components/ui/icons";
+import { sessaoTerminouPorPrazo } from "@/lib/api/client";
 import { useLogin, useRecuperarSenha, useSessao } from "@/lib/api/hooks";
 import { ROTA_PAINEL } from "@/lib/auth/acesso";
 import { IDENTIFICADOR, mensagemCredencialRecusada } from "@/lib/auth/identificador";
@@ -27,6 +28,8 @@ export default function Login() {
   const [modoRecuperar, setModoRecuperar] = useState(false);
   const [emailRecuperar, setEmailRecuperar] = useState("");
   const [recuperado, setRecuperado] = useState(false);
+  // Lido uma vez, ao abrir: a sessão caiu por prazo com a tela aberta.
+  const [sessaoExpirada] = useState(sessaoTerminouPorPrazo);
 
   // Já logado → vai direto para o app (efeito, nunca durante o render).
   const jaLogado = sessao.isSuccess && sessao.data != null;
@@ -86,6 +89,9 @@ export default function Login() {
               </p>
 
               <div className="flex flex-col gap-3.5">
+                {sessaoExpirada && (
+                  <InfoBanner>Sua sessão expirou. Entre novamente para continuar.</InfoBanner>
+                )}
                 <FormField label={IDENTIFICADOR.rotulo}>
                   <Input
                     value={identificador}
