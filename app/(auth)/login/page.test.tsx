@@ -28,6 +28,14 @@ vi.mock("@/lib/auth/identificador", async (importarOriginal) => {
   }
 })
 
+/** A sessão anterior caiu por prazo com a tela aberta (ADR-092 do backend). */
+const fimDaSessao = vi.hoisted(() => ({ porPrazo: false }))
+
+vi.mock("@/lib/api/client", async (importarOriginal) => {
+  const real = await importarOriginal<typeof import("@/lib/api/client")>()
+  return { ...real, sessaoTerminouPorPrazo: () => fimDaSessao.porPrazo }
+})
+
 const replace = vi.fn()
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace }),
@@ -110,6 +118,31 @@ describe("tela de login", () => {
     await userEvent.click(screen.getByRole("button", { name: /entrar/i }))
 
     expect(await screen.findByText(`${descritor.rotulo} ou senha inválida.`)).toBeInTheDocument()
+  })
+})
+
+describe("Login: sessão expirada", () => {
+  beforeEach(() => {
+    servidor.use(http.get(`${urlDaApi}/me`, () => new HttpResponse(null, { status: 401 })))
+  })
+
+  it("diz por que a pessoa voltou ao login quando a sessão caiu por prazo", async () => {
+    fimDaSessao.porPrazo = true
+    const Login = await importarTela()
+
+    renderizar(<Login />)
+
+    expect(await screen.findByText("Sua sessão expirou. Entre novamente para continuar.")).toBeInTheDocument()
+    fimDaSessao.porPrazo = false
+  })
+
+  it("não mostra o aviso a quem só chegou para entrar", async () => {
+    const Login = await importarTela()
+
+    renderizar(<Login />)
+
+    await screen.findByPlaceholderText(DESCRITORES[configurado.tipo].placeholder)
+    expect(screen.queryByText(/sessão expirou/)).not.toBeInTheDocument()
   })
 })
 

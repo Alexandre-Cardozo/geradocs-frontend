@@ -1,11 +1,13 @@
 "use client"
 
+import { useQueryClient } from "@tanstack/react-query"
 import { useRouter } from "next/navigation"
 import { useEffect, type ReactNode } from "react"
 
 import { MarcaCarregando } from "@/components/shared/marca-carregando"
 import { Button } from "@/components/ui"
-import { useSessao } from "@/lib/api/hooks"
+import { aoExpirarSessao } from "@/lib/api/client"
+import { chaves, useSessao } from "@/lib/api/hooks"
 import { ROTA_PAINEL, rotaPermitida } from "@/lib/auth/acesso"
 
 import { useRotaAtual } from "./use-rota-atual"
@@ -19,6 +21,19 @@ export default function GuardaSessao({ children }: { children: ReactNode }) {
   const router = useRouter()
   const pathname = useRotaAtual()
   const sessao = useSessao()
+  const queryClient = useQueryClient()
+
+  // Sessão que cai com a tela aberta (limite de 10h ou 2h sem uso): os dados
+  // da pessoa saem da memória e a sessão vira "ninguém logado", o que leva ao
+  // login pelo mesmo caminho de quem nunca entrou. A tela de login diz o motivo.
+  useEffect(
+    () =>
+      aoExpirarSessao(() => {
+        queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== chaves.sessao[0] })
+        queryClient.setQueryData(chaves.sessao, null)
+      }),
+    [queryClient],
+  )
 
   const perfil = sessao.data?.usuario.perfilAcesso
   const semSessao = sessao.isSuccess && sessao.data === null
