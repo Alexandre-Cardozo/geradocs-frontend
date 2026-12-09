@@ -13,10 +13,12 @@ import {
 import type { Elaboracao } from "@/lib/documentos/elaboracao"
 import type { BlocoDoDocumento, Retificacao } from "@/lib/dominio"
 import {
+  aoExpirarSessao,
   autenticar,
   encerrarSessao,
   obterSessao,
   redefinirSenha,
+  sessaoTerminouPorPrazo,
   solicitarRedefinicao,
   trocarPropriaSenha as trocarSenhaNaApi,
 } from "@/lib/api/auth-client"
@@ -127,6 +129,9 @@ export async function login(identificador: string, senha: string): Promise<Sessa
 export async function logout(): Promise<void> {
   await encerrarSessao()
 }
+
+/** A sessão em uso caiu por prazo (ADR-092 do backend): ver `aoExpirarSessao`. */
+export { aoExpirarSessao, sessaoTerminouPorPrazo }
 
 /** Sessão atual, ou null se ninguém está logado. */
 export async function getSessao(): Promise<Sessao | null> {

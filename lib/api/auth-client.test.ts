@@ -294,6 +294,119 @@ describe("requisição autenticada", () => {
   })
 })
 
+describe("sessão que expira com a tela aberta (ADR-092 do backend)", () => {
+  /** O access token e o refresh recusados: o limite de 10h ou as 2h sem uso. */
+  function servidorRecusaASessao() {
+    servidor.use(
+      http.get(`${urlDaApi}/me`, () => HttpResponse.json(problema(401, "Sessão encerrada"), { status: 401 })),
+      http.post(`${urlDaApi}/auth/refresh`, () =>
+        HttpResponse.json(problema(401, "Refresh token inválido"), { status: 401 }),
+      ),
+    )
+  }
+
+  it("avisa uma vez quando a sessão em uso cai", async () => {
+    const { aoExpirarSessao, autenticar, obterSessao, sessaoTerminouPorPrazo } = await carregarClienteLimpo()
+    const ouvinte = vi.fn()
+    aoExpirarSessao(ouvinte)
+    await autenticar("33333333333", "senha-correta")
+    servidorRecusaASessao()
+
+    await expect(obterSessao()).resolves.toBeNull()
+
+    expect(ouvinte).toHaveBeenCalledTimes(1)
+    expect(sessaoTerminouPorPrazo()).toBe(true)
+  })
+
+  it("avisa também quando a sessão restaurada pelo refresh cai depois", async () => {
+    const { aoExpirarSessao, obterSessao, requisicaoProtegida } = await carregarClienteLimpo()
+    const ouvinte = vi.fn()
+    aoExpirarSessao(ouvinte)
+    await obterSessao()
+    servidor.use(
+      http.get(`${urlDaApi}/processos`, () => HttpResponse.json(problema(401, "Sessão encerrada"), { status: 401 })),
+      http.post(`${urlDaApi}/auth/refresh`, () =>
+        HttpResponse.json(problema(403, "Refresh token inválido"), { status: 403 }),
+      ),
+    )
+
+    await expect(requisicaoProtegida("/processos")).rejects.toMatchObject({ status: 403 })
+
+    expect(ouvinte).toHaveBeenCalledTimes(1)
+  })
+
+  it("não avisa quem só abriu o sistema sem sessão", async () => {
+    const { aoExpirarSessao, obterSessao, sessaoTerminouPorPrazo } = await carregarClienteLimpo()
+    const ouvinte = vi.fn()
+    aoExpirarSessao(ouvinte)
+    servidorRecusaASessao()
+
+    await expect(obterSessao()).resolves.toBeNull()
+
+    expect(ouvinte).not.toHaveBeenCalled()
+    expect(sessaoTerminouPorPrazo()).toBe(false)
+  })
+
+  it("não confunde servidor fora do ar com sessão expirada", async () => {
+    const { aoExpirarSessao, autenticar, obterSessao, sessaoTerminouPorPrazo } = await carregarClienteLimpo()
+    const ouvinte = vi.fn()
+    aoExpirarSessao(ouvinte)
+    await autenticar("33333333333", "senha-correta")
+    servidor.use(
+      http.get(`${urlDaApi}/me`, () => HttpResponse.json(problema(401, "Token expirado"), { status: 401 })),
+      http.post(`${urlDaApi}/auth/refresh`, () => HttpResponse.error()),
+    )
+
+    await expect(obterSessao()).rejects.toMatchObject({ status: 0 })
+
+    expect(ouvinte).not.toHaveBeenCalled()
+    expect(sessaoTerminouPorPrazo()).toBe(false)
+  })
+
+  it("não trata o \"Sair\" como expiração", async () => {
+    const { aoExpirarSessao, autenticar, encerrarSessao, sessaoTerminouPorPrazo } = await carregarClienteLimpo()
+    const ouvinte = vi.fn()
+    aoExpirarSessao(ouvinte)
+    await autenticar("33333333333", "senha-correta")
+    servidor.use(
+      http.post(`${urlDaApi}/auth/logout`, () => HttpResponse.json(problema(401, "Token expirado"), { status: 401 })),
+      http.post(`${urlDaApi}/auth/refresh`, () =>
+        HttpResponse.json(problema(401, "Refresh token inválido"), { status: 401 }),
+      ),
+    )
+
+    await encerrarSessao()
+
+    expect(ouvinte).not.toHaveBeenCalled()
+    expect(sessaoTerminouPorPrazo()).toBe(false)
+  })
+
+  it("um novo login apaga o aviso da sessão anterior", async () => {
+    const { autenticar, obterSessao, sessaoTerminouPorPrazo } = await carregarClienteLimpo()
+    await autenticar("33333333333", "senha-correta")
+    servidorRecusaASessao()
+    await obterSessao()
+    expect(sessaoTerminouPorPrazo()).toBe(true)
+
+    await autenticar("33333333333", "senha-correta")
+
+    expect(sessaoTerminouPorPrazo()).toBe(false)
+  })
+
+  it("deixa de avisar depois de cancelado", async () => {
+    const { aoExpirarSessao, autenticar, obterSessao } = await carregarClienteLimpo()
+    const ouvinte = vi.fn()
+    const cancelar = aoExpirarSessao(ouvinte)
+    await autenticar("33333333333", "senha-correta")
+    servidorRecusaASessao()
+
+    cancelar()
+    await obterSessao()
+
+    expect(ouvinte).not.toHaveBeenCalled()
+  })
+})
+
 describe("encerrarSessao", () => {
   it("limpa o token mesmo quando o backend recusa o logout", async () => {
     servidor.use(

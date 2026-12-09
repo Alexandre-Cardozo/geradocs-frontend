@@ -50,6 +50,38 @@ export class ApiError extends Error {
 let accessToken: string | null = null
 let refreshEmAndamento: Promise<AuthenticationResponse> | null = null
 
+/**
+ * Se esta aba tinha uma sessão de pé. Separa a sessão que **caiu** (limite de
+ * 10h ou 2h sem uso, ADR-092 do backend) de quem simplesmente nunca entrou: os
+ * dois recebem 401 na renovação, mas só o primeiro precisa de aviso.
+ */
+let sessaoAtiva = false
+let sessaoExpirou = false
+const ouvintesDaExpiracao = new Set<() => void>()
+
+/**
+ * Avisa quando a sessão em uso cai. Sem isto, a pessoa continuava na tela com
+ * cada ação falhando em erro solto, porque nada a levava de volta ao login.
+ *
+ * @returns a função que cancela o aviso
+ */
+export function aoExpirarSessao(ouvinte: () => void): () => void {
+  ouvintesDaExpiracao.add(ouvinte)
+  return () => {
+    ouvintesDaExpiracao.delete(ouvinte)
+  }
+}
+
+/** Se o último fim de sessão desta aba foi por prazo, e não por "Sair". */
+export function sessaoTerminouPorPrazo(): boolean {
+  return sessaoExpirou
+}
+
+/** 401 ou 403: o servidor não reconhece mais a sessão. */
+function recusouASessao(error: unknown): boolean {
+  return error instanceof ApiError && (error.status === 401 || error.status === 403)
+}
+
 async function problemaDa(response: Response): Promise<ApiProblem> {
   const contentType = response.headers.get("content-type") ?? ""
   if (!contentType.includes("application/problem+json") && !contentType.includes("application/json")) return {}
@@ -105,7 +137,17 @@ async function renovarToken(): Promise<AuthenticationResponse> {
     refreshEmAndamento = requisicaoPublica<AuthenticationResponse>("/auth/refresh", { method: "POST" })
       .then((authentication) => {
         accessToken = authentication.accessToken ?? null
+        sessaoAtiva = true
         return authentication
+      })
+      .catch((error: unknown) => {
+        if (sessaoAtiva && recusouASessao(error)) {
+          sessaoAtiva = false
+          sessaoExpirou = true
+          accessToken = null
+          for (const ouvinte of ouvintesDaExpiracao) ouvinte()
+        }
+        throw error
       })
       .finally(() => {
         refreshEmAndamento = null
@@ -306,6 +348,8 @@ export async function autenticar(identifier: string, password: string): Promise<
       }),
     })
     accessToken = authentication.accessToken
+    sessaoAtiva = true
+    sessaoExpirou = false
     return mapearSessao(authentication.session)
   } catch (error) {
     // 0 é rede fora do ar e 429 é bloqueio por tentativas: chamar os dois de
@@ -337,7 +381,7 @@ export async function obterSessao(): Promise<Sessao | null> {
     if (!accessToken) await renovarToken()
     return mapearSessao(await requisicaoAutenticada<BackendSession>("/me"))
   } catch (error) {
-    if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+    if (recusouASessao(error)) {
       accessToken = null
       return null
     }
@@ -346,12 +390,17 @@ export async function obterSessao(): Promise<Sessao | null> {
 }
 
 export async function encerrarSessao(): Promise<void> {
+  // Quem clicou em "Sair" não perdeu a sessão por prazo: se o logout precisar
+  // renovar e a renovação falhar, não é caso de aviso.
+  sessaoAtiva = false
   try {
     await requisicaoAutenticada<void>("/auth/logout", { method: "POST" })
   } catch (error) {
-    if (!(error instanceof ApiError) || (error.status !== 401 && error.status !== 403)) throw error
+    if (!recusouASessao(error)) throw error
   } finally {
     accessToken = null
+    sessaoAtiva = false
+    sessaoExpirou = false
   }
 }
 
