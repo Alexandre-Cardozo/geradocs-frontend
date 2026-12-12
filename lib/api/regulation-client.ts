@@ -17,6 +17,7 @@ export type EspecieNorma =
   | "ORDINANCE"
   | "NORMATIVE_INSTRUCTION"
   | "RESOLUTION"
+  | "JURISPRUDENCE"
   | "OTHER";
 
 /** Os rótulos na ordem em que o seletor os oferece. */
@@ -26,6 +27,7 @@ export const ESPECIES_DE_NORMA: Record<EspecieNorma, string> = {
   NORMATIVE_INSTRUCTION: "Instrução Normativa",
   LAW: "Lei",
   RESOLUTION: "Resolução",
+  JURISPRUDENCE: "Jurisprudência",
   OTHER: "Outro ato normativo",
 };
 
