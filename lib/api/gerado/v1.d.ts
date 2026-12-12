@@ -2047,7 +2047,10 @@ export interface components {
             ground?: "OTHER" | "VALUE_ENGINEERING" | "VALUE_GENERAL";
             legalBasis?: string;
             limitAmount?: number;
+            limitFromEarlierYear: boolean;
             limitSource?: string;
+            /** Format: int32 */
+            limitYear?: number;
             pendingGround: boolean;
             pendingLimit: boolean;
             yearTotal: number;
