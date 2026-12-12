@@ -176,6 +176,10 @@ export const normasGeraisApi = [
     validFrom: null,
     version: 1,
     characters: 267_673,
+    amendedBy: null,
+    changedProvisions: [],
+    annotationsOnly: false,
+    upcoming: null,
   },
   {
     code: "DECRETO-12807-2025",
@@ -190,5 +194,9 @@ export const normasGeraisApi = [
     validFrom: null,
     version: 1,
     characters: 1_865,
+    amendedBy: null,
+    changedProvisions: [],
+    annotationsOnly: false,
+    upcoming: null,
   },
 ]
