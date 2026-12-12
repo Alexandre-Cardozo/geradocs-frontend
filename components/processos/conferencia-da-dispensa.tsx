@@ -2,6 +2,7 @@
 
 import { InfoBanner, Tag } from "@/components/ui"
 import { useConferenciaDaDispensa } from "@/lib/api/hooks"
+import type { ConferenciaDaDispensa as ConferenciaDaDispensaDados } from "@/lib/api/procurement-client"
 import { formatBRL } from "@/lib/format"
 
 /**
@@ -12,9 +13,13 @@ import { formatBRL } from "@/lib/format"
  * fundamento é quem responde pelo processo, e há razão que a plataforma não vê.
  * O que ela não pode é calar sobre uma subtração que sabe fazer.
  *
- * <p>Três estados, e não um "ok/não ok": o valor ultrapassa, o inciso ainda não
- * foi declarado, ou o exercício não tem limites cadastrados. Fundi-los faria a
+ * <p>Estados, e não um "ok/não ok": o valor ultrapassa, o inciso ainda não foi
+ * declarado, ou o exercício não tem limites cadastrados. Fundi-los faria a
  * pessoa procurar problema de valor onde falta um cadastro.
+ *
+ * <p>Enquanto o ato de atualização do exercício não é localizado, a conferência
+ * usa o último limite oficial e diz isso logo abaixo (ADR-093). Nenhum valor é
+ * estimado: o anterior é o menor, e a ressalva avisa que ele será trocado.
  */
 export function ConferenciaDaDispensa({ processoId }: { processoId: string }) {
   const conferencia = useConferenciaDaDispensa(processoId)
@@ -49,6 +54,20 @@ export function ConferenciaDaDispensa({ processoId }: { processoId: string }) {
     )
   }
 
+  if (!dados.limiteDeExercicioAnterior) return <Estado dados={dados} />
+
+  return (
+    <div className="flex flex-col gap-1">
+      <Estado dados={dados} />
+      <p className="text-xs text-text-3">
+        Limite de {dados.exercicioDoLimite} ({dados.decretoDoLimite}). O ato de atualização de {dados.exercicio} ainda
+        não foi localizado; quando for, o limite é trocado sozinho.
+      </p>
+    </div>
+  )
+}
+
+function Estado({ dados }: { dados: ConferenciaDaDispensaDados }) {
   /*
     O fracionamento: dez dispensas de vinte mil estouram um limite que nenhuma
     delas estoura sozinha. O Art. 75, § 1º manda somar o exercício, e é isso que

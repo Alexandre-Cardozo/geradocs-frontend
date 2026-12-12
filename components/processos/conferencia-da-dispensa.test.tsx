@@ -83,6 +83,46 @@ describe("conferência da dispensa", () => {
     expect(screen.getByText(/2027/)).toBeInTheDocument()
   })
 
+  describe("enquanto o ato do exercício não é localizado (ADR-093)", () => {
+    const anterior = { fiscalYear: 2027, limitYear: 2026, limitFromEarlierYear: true }
+    const ressalva =
+      "Limite de 2026 (Decreto nº 12.807/2025). O ato de atualização de 2027 ainda não foi localizado; quando for, o limite é trocado sozinho."
+
+    it("dentro do limite anterior, confirma e mostra a ressalva", async () => {
+      comConferencia(anterior)
+      renderizar(<ConferenciaDaDispensa processoId={PROCESSO} />)
+
+      expect(await screen.findByText("Valor dentro do limite da dispensa")).toBeInTheDocument()
+      expect(screen.getByText(ressalva)).toBeInTheDocument()
+      // Não vira "não cadastrado": há limite oficial, e ele é dito.
+      expect(screen.queryByText(/não cadastrados/)).not.toBeInTheDocument()
+    })
+
+    it("acima do limite anterior, aponta e mostra a ressalva", async () => {
+      comConferencia({ ...anterior, estimatedValue: 66000, exceeds: true })
+      renderizar(<ConferenciaDaDispensa processoId={PROCESSO} />)
+
+      expect(await screen.findByText(/ultrapassa o limite/)).toBeInTheDocument()
+      expect(screen.getByText(ressalva)).toBeInTheDocument()
+    })
+
+    it("no fracionamento, também mostra a ressalva", async () => {
+      comConferencia({ ...anterior, estimatedValue: 20000, yearTotal: 200000, yearTotalExceeds: true })
+      renderizar(<ConferenciaDaDispensa processoId={PROCESSO} />)
+
+      expect(await screen.findByText(/já dispensou/)).toBeInTheDocument()
+      expect(screen.getByText(ressalva)).toBeInTheDocument()
+    })
+  })
+
+  it("com o limite do próprio exercício, não há ressalva", async () => {
+    comConferencia({ limitYear: 2026, limitFromEarlierYear: false })
+    renderizar(<ConferenciaDaDispensa processoId={PROCESSO} />)
+
+    expect(await screen.findByText("Valor dentro do limite da dispensa")).toBeInTheDocument()
+    expect(screen.queryByText(/ainda não foi localizado/)).not.toBeInTheDocument()
+  })
+
   it("sem inciso declarado, aponta para Editar Dados, sem botão próprio", async () => {
     comConferencia({ applicable: false, ground: null, pendingGround: true })
     renderizar(<ConferenciaDaDispensa processoId={PROCESSO} />)
