@@ -36,6 +36,8 @@ const modalidadesDaApi = Object.fromEntries(
 interface ProcessoApi {
   id: string;
   processNumber: string;
+  /** O número do processo no órgão (ADR-096); ausente quando não informado. */
+  externalProtocolNumber?: string | null;
   organizationId: string;
   departmentId: string;
   departmentName: string;
@@ -99,6 +101,7 @@ function mapear(item: ProcessoApi): Processo {
   return {
     id: item.id,
     numero: item.processNumber,
+    ...(item.externalProtocolNumber ? { numeroNoOrgao: item.externalProtocolNumber } : {}),
     entidadeId: item.organizationId,
     objeto: item.objectDescription,
     objetoDemanda: item.demandObject,
@@ -213,6 +216,7 @@ export async function criarProcessoReal(input: NovoProcessoInput): Promise<Proce
       [
         JSON.stringify({
           objectDescription: input.objeto,
+          externalProtocolNumber: input.numeroNoOrgao?.trim() || null,
           demandObject: input.objetoDemanda,
           modality: modalidades[input.modalidade],
           departmentId: input.secretaria,
@@ -269,6 +273,8 @@ export async function atualizarProcessoReal(
     formaDaDispensa?: FormaDaDispensa | null;
     /** A natureza do objeto (ADR-053); ausente, reenvia a atual; `null` retira. */
     naturezaDoObjeto?: NaturezaDoObjeto | null;
+    /** O número do processo no órgão (ADR-096); ausente, mantém o atual; em branco, retira. */
+    numeroNoOrgao?: string;
     /** Por que mudou; vai literal para a trilha do servidor (ADR-024). */
     motivo?: string;
     /** A secretaria requisitante; ausente, o servidor mantém a atual. */
@@ -286,6 +292,8 @@ export async function atualizarProcessoReal(
       headers: { "If-Match": `"${atual.versao ?? 0}"` },
       body: JSON.stringify({
         objectDescription: mudancas.objeto ?? atual.objeto,
+        // Ausente o servidor mantém o atual, e em branco apaga (ADR-096).
+        ...(mudancas.numeroNoOrgao === undefined ? {} : { externalProtocolNumber: mudancas.numeroNoOrgao.trim() }),
         demandObject: mudancas.objetoDemanda ?? atual.objetoDemanda,
         modality: modalidades[mudancas.modalidade ?? atual.modalidade],
         // Reenviado como o resto: o PATCH troca o recurso inteiro, e omiti-lo
