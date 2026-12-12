@@ -1275,6 +1275,38 @@ describe("conferência da dispensa", () => {
     expect(conferencia.limite).toBe(65492.11)
     expect(conferencia.decretoDoLimite).toBe("Decreto nº 12.807/2025")
     expect(conferencia.fundamento).toBe("VALUE_GENERAL")
+    // A API anterior à ADR-093 não traz os campos novos: sem ressalva.
+    expect(conferencia.exercicioDoLimite).toBeUndefined()
+    expect(conferencia.limiteDeExercicioAnterior).toBe(false)
+  })
+
+  it("o limite do exercício anterior vem com o ano dele e a marca da ressalva (ADR-093)", async () => {
+    servidor.use(
+      http.get(`${urlDaApi}/procurement-processes/:id/dispensation-check`, () =>
+        HttpResponse.json({
+          dispensation: true,
+          applicable: true,
+          ground: "VALUE_GENERAL",
+          legalBasis: "Art. 75, II, Lei 14.133/21",
+          limitAmount: 65492.11,
+          limitSource: "Decreto nº 12.807/2025",
+          limitYear: 2026,
+          limitFromEarlierYear: true,
+          estimatedValue: 60000,
+          fiscalYear: 2027,
+          exceeds: false,
+          pendingGround: false,
+          pendingLimit: false,
+        }),
+      ),
+    )
+    const { conferenciaDaDispensa } = await carregarClienteLimpo()
+
+    const conferencia = await conferenciaDaDispensa(PROCESSO_DA_DISPENSA)
+
+    expect(conferencia.exercicio).toBe(2027)
+    expect(conferencia.exercicioDoLimite).toBe(2026)
+    expect(conferencia.limiteDeExercicioAnterior).toBe(true)
   })
 
   it("sem limite a aplicar, os campos voltam ausentes — e não nulos", async () => {
