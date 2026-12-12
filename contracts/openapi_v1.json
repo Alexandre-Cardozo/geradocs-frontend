@@ -1399,8 +1399,15 @@
           "limitAmount" : {
             "type" : "number"
           },
+          "limitFromEarlierYear" : {
+            "type" : "boolean"
+          },
           "limitSource" : {
             "type" : "string"
+          },
+          "limitYear" : {
+            "format" : "int32",
+            "type" : "integer"
           },
           "pendingGround" : {
             "type" : "boolean"
@@ -1415,7 +1422,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "applicable", "dispensation", "doubledLimit", "estimatedValue", "exceeds", "fiscalYear", "pendingGround", "pendingLimit", "yearTotal", "yearTotalExceeds" ],
+        "required" : [ "applicable", "dispensation", "doubledLimit", "estimatedValue", "exceeds", "fiscalYear", "limitFromEarlierYear", "pendingGround", "pendingLimit", "yearTotal", "yearTotalExceeds" ],
         "type" : "object"
       },
       "DivergentValueView" : {
@@ -1749,7 +1756,7 @@
       "GenerateSectionRequest" : {
         "properties" : {
           "draft" : {
-            "maxLength" : 20000,
+            "maxLength" : 40000,
             "minLength" : 0,
             "type" : "string"
           },

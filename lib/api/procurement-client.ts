@@ -1195,10 +1195,11 @@ export async function removerAlternativaDeMercado(processoId: string, alternativ
 /**
  * A conferência do valor contra o limite da dispensa (Art. 75, I e II).
  *
- * <p>Três estados que não são o mesmo, e a tela precisa distingui-los: o valor
- * ultrapassa o limite, o fundamento ainda não foi declarado, e o exercício não
- * tem limites cadastrados. Fundi-los num "ok/não ok" faria a pessoa procurar um
- * problema de valor onde falta um cadastro.
+ * <p>Estados que não são o mesmo, e a tela precisa distingui-los: o valor
+ * ultrapassa o limite, o fundamento ainda não foi declarado, o exercício não
+ * tem limites cadastrados, e o limite é o do exercício anterior porque o ato do
+ * exercício ainda não foi localizado (ADR-093). Fundi-los num "ok/não ok" faria
+ * a pessoa procurar um problema de valor onde falta um cadastro.
  */
 export interface ConferenciaDaDispensa {
   /** A modalidade do processo é a dispensa do Art. 75. */
@@ -1213,6 +1214,13 @@ export interface ConferenciaDaDispensa {
   limiteDobrado: boolean;
   /** O decreto que fixou o limite — sem ele o documento não tem o que citar. */
   decretoDoLimite?: string;
+  /** O exercício do limite usado; difere de {@link exercicio} quando é o anterior. */
+  exercicioDoLimite?: number;
+  /**
+   * O limite é o último oficial de exercício anterior: o ato do exercício do
+   * processo ainda não foi localizado, e a tela mostra a ressalva (ADR-093).
+   */
+  limiteDeExercicioAnterior: boolean;
   valorEstimado: number;
   /** O somatório do exercício pelo mesmo inciso (Art. 75, § 1º). */
   totalDoExercicio: number;
@@ -1222,7 +1230,7 @@ export interface ConferenciaDaDispensa {
   ultrapassa: boolean;
   /** Dispensa que ainda não disse com que inciso. */
   fundamentoPendente: boolean;
-  /** Exercício sem limites cadastrados — acontece na virada do ano. */
+  /** Exercício sem nenhum limite cadastrado, nem anterior: antes de 2024. */
   limitePendente: boolean;
 }
 
@@ -1234,6 +1242,9 @@ interface ConferenciaApi {
   limitAmount?: number | null;
   doubledLimit: boolean;
   limitSource?: string | null;
+  limitYear?: number | null;
+  /** Ausente na API anterior à ADR-093: lido como falso. */
+  limitFromEarlierYear?: boolean;
   estimatedValue: number;
   yearTotal: number;
   yearTotalExceeds: boolean;
@@ -1257,6 +1268,8 @@ export async function conferenciaDaDispensa(
     limite: conferencia.limitAmount ?? undefined,
     limiteDobrado: conferencia.doubledLimit,
     decretoDoLimite: conferencia.limitSource ?? undefined,
+    exercicioDoLimite: conferencia.limitYear ?? undefined,
+    limiteDeExercicioAnterior: conferencia.limitFromEarlierYear === true,
     valorEstimado: Number(conferencia.estimatedValue),
     totalDoExercicio: Number(conferencia.yearTotal),
     totalDoExercicioUltrapassa: conferencia.yearTotalExceeds,
